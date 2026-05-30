@@ -4,10 +4,10 @@ import { AuthenticationError, AuthorizationError } from '../utils/errors';
 import { Role } from '@prisma/client';
 
 export interface AuthenticatedUser {
-  id: string;
+  id: number;
   email: string;
   role: Role;
-  organizationId: string;
+  organizationId: number;
 }
 
 export interface AuthRequest extends Request {

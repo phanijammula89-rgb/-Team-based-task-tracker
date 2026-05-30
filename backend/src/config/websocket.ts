@@ -3,7 +3,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import jwt from 'jsonwebtoken';
 import { AuthenticatedUser } from '../middlewares/auth';
 
-const userSockets = new Map<string, Set<WebSocket>>();
+const userSockets = new Map<number, Set<WebSocket>>();
 
 export const initWebSocket = (wss: WebSocketServer) => {
   wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
@@ -48,7 +48,7 @@ export const initWebSocket = (wss: WebSocketServer) => {
   });
 };
 
-export const sendRealtimeNotification = (userId: string, payload: any) => {
+export const sendRealtimeNotification = (userId: number, payload: any) => {
   const sockets = userSockets.get(userId);
   if (sockets && sockets.size > 0) {
     const dataString = JSON.stringify(payload);

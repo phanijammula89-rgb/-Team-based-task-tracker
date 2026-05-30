@@ -40,8 +40,8 @@ const createTaskSchema = z.object({
   description: z.string().optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).default('LOW'),
   status: z.enum(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED']).default('TODO'),
-  assigneeId: z.string().uuid('Invalid assignee ID').optional().nullable(),
-  projectId: z.string().uuid('Invalid project ID').optional().nullable(),
+  assigneeId: z.coerce.number().int('Invalid assignee ID').optional().nullable(),
+  projectId: z.coerce.number().int('Invalid project ID').optional().nullable(),
   dueDate: z.string().refine((val) => {
     const date = new Date(val);
     return !isNaN(date.getTime()) && date > new Date();
@@ -55,8 +55,8 @@ const updateTaskSchema = z.object({
   description: z.string().optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional(),
   status: z.enum(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED']).optional(),
-  assigneeId: z.string().uuid().optional().nullable(),
-  projectId: z.string().uuid().optional().nullable(),
+  assigneeId: z.coerce.number().int().optional().nullable(),
+  projectId: z.coerce.number().int().optional().nullable(),
   dueDate: z.string().refine((val) => {
     const date = new Date(val);
     return !isNaN(date.getTime()) && date > new Date();
@@ -79,11 +79,14 @@ router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
     const priorityFilter = req.query.priority as Priority | undefined;
 
     // Enforce that MEMBERs can only view their own tasks
-    let assigneeIdFilter: string | undefined = undefined;
+    let assigneeIdFilter: number | undefined = undefined;
     if (user.role === 'MEMBER') {
       assigneeIdFilter = user.id;
     } else if (req.query.assigneeId) {
-      assigneeIdFilter = req.query.assigneeId as string;
+      assigneeIdFilter = parseInt(req.query.assigneeId as string, 10);
+      if (isNaN(assigneeIdFilter)) {
+        throw new ValidationError('Invalid assigneeId');
+      }
     }
 
     // Build Prisma query filters
@@ -150,8 +153,12 @@ router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
 router.get('/:id', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const user = req.user!;
+    const taskId = parseInt(req.params.id, 10);
+    if (isNaN(taskId)) {
+      throw new ValidationError('Invalid task ID');
+    }
     const task = await prisma.task.findUnique({
-      where: { id: req.params.id },
+      where: { id: taskId },
       include: {
         assignee: true,
         project: true
@@ -253,10 +260,14 @@ router.post('/', authorize(['ADMIN', 'MANAGER']), async (req: AuthRequest, res: 
 router.patch('/:id', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const user = req.user!;
+    const taskId = parseInt(req.params.id, 10);
+    if (isNaN(taskId)) {
+      throw new ValidationError('Invalid task ID');
+    }
     const data = updateTaskSchema.parse(req.body);
 
     const task = await prisma.task.findUnique({
-      where: { id: req.params.id },
+      where: { id: taskId },
       include: { project: true }
     });
 
@@ -356,8 +367,12 @@ router.patch('/:id', async (req: AuthRequest, res: Response, next: NextFunction)
 router.delete('/:id', authorize(['ADMIN', 'MANAGER']), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const user = req.user!;
+    const taskId = parseInt(req.params.id, 10);
+    if (isNaN(taskId)) {
+      throw new ValidationError('Invalid task ID');
+    }
     const task = await prisma.task.findUnique({
-      where: { id: req.params.id },
+      where: { id: taskId },
       include: { project: true }
     });
 

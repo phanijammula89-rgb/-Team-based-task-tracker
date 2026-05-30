@@ -21,7 +21,7 @@ const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   role: z.enum(['ADMIN', 'MANAGER', 'MEMBER']).default('MEMBER'),
   orgName: z.string().min(2, 'Organization name must be at least 2 characters').optional(),
-  organizationId: z.string().uuid('Invalid organization ID').optional()
+  organizationId: z.coerce.number().int('Invalid organization ID').optional()
 }).refine(data => {
   if (data.role === 'ADMIN' && !data.orgName) {
     return false;

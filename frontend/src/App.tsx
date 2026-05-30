@@ -18,29 +18,29 @@ import {
 } from 'lucide-react';
 
 interface User {
-  id: string;
+  id: number;
   email: string;
   name: string;
   role: 'ADMIN' | 'MANAGER' | 'MEMBER';
-  organizationId: string;
+  organizationId: number;
 }
 
 interface Project {
-  id: string;
+  id: number;
   name: string;
   description?: string;
 }
 
 interface Task {
-  id: string;
+  id: number;
   title: string;
   description?: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH';
   status: 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'BLOCKED';
-  assigneeId: string | null;
-  assignee: { id: string; name: string; email: string } | null;
-  projectId: string | null;
-  project: { id: string; name: string } | null;
+  assigneeId: number | null;
+  assignee: { id: number; name: string; email: string } | null;
+  projectId: number | null;
+  project: { id: number; name: string } | null;
   dueDate: string;
   completedAt: string | null;
   createdAt: string;
@@ -48,7 +48,7 @@ interface Task {
 
 interface AnalyticsStats {
   overview: Array<{
-    userId: string;
+    userId: number;
     userName: string;
     userEmail: string;
     userRole: string;
@@ -58,9 +58,9 @@ interface AnalyticsStats {
     completedTasksCount: number;
   }>;
   fastestTasksRanked: Array<{
-    taskId: string;
+    taskId: number;
     taskTitle: string;
-    assigneeId: string;
+    assigneeId: number;
     assigneeName: string;
     durationHours: number;
     speedRank: number;
@@ -352,8 +352,16 @@ export default function App() {
       if (authRole === 'ADMIN') {
         payload.orgName = authOrgName;
       } else {
-        if (authOrgId) payload.organizationId = authOrgId;
-        else if (authOrgName) payload.orgName = authOrgName;
+        if (authOrgId) {
+          const parsedId = Number(authOrgId);
+          if (isNaN(parsedId)) {
+            setErrorMsg('Organization ID must be a valid number');
+            return;
+          }
+          payload.organizationId = parsedId;
+        } else if (authOrgName) {
+          payload.orgName = authOrgName;
+        }
       }
 
       const res = await fetch(`${API_BASE}/auth/register`, {
@@ -405,8 +413,8 @@ export default function App() {
           title: newTaskTitle,
           description: newTaskDesc,
           priority: newTaskPriority,
-          assigneeId: newTaskAssignee || null,
-          projectId: newTaskProject || null,
+          assigneeId: newTaskAssignee ? Number(newTaskAssignee) : null,
+          projectId: newTaskProject ? Number(newTaskProject) : null,
           dueDate: newTaskDueDate,
         }),
       });
@@ -624,11 +632,11 @@ export default function App() {
                       To register as a Manager/Member, you must join an existing Organization. Provide either the ID or Name below.
                     </p>
                     <div style={{ marginBottom: '8px' }}>
-                      <label className="form-label" style={{ fontSize: '10px' }}>Organization ID (UUID)</label>
+                      <label className="form-label" style={{ fontSize: '10px' }}>Organization ID (Number)</label>
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+                        placeholder="e.g. 1"
                         value={authOrgId}
                         onChange={(e) => setAuthOrgId(e.target.value)}
                       />
@@ -691,7 +699,7 @@ export default function App() {
               {currentUser.role}
             </div>
             <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginTop: '6px' }}>
-              Org: {currentUser.organizationId.substring(0, 8)}...
+              Org ID: {currentUser.organizationId}
             </div>
           </div>
         )}
