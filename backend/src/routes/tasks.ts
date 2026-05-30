@@ -9,29 +9,9 @@ import { ValidationError, NotFoundError, AuthorizationError } from '../utils/err
 
 const router = Router();
 
-// Helper to validate transitions
+// Helper to validate transitions (flexible transitions allow moving tasks to any phase)
 export const isValidTransition = (current: TaskStatus, next: TaskStatus): boolean => {
-  if (current === next) return true;
-  if (next === TaskStatus.BLOCKED) {
-    // BLOCKED is reachable from any active state (TODO, IN_PROGRESS, IN_REVIEW)
-    return current !== TaskStatus.DONE;
-  }
-
-  switch (current) {
-    case TaskStatus.TODO:
-      return next === TaskStatus.IN_PROGRESS;
-    case TaskStatus.IN_PROGRESS:
-      return next === TaskStatus.IN_REVIEW;
-    case TaskStatus.IN_REVIEW:
-      return next === TaskStatus.DONE;
-    case TaskStatus.BLOCKED:
-      // Return to working states
-      return ([TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW] as TaskStatus[]).includes(next);
-    case TaskStatus.DONE:
-      return false; // DONE is final
-    default:
-      return false;
-  }
+  return true;
 };
 
 // Zod schemas for input validation

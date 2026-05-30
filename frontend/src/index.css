@@ -821,3 +821,10 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--bg-card-hover);
   border-color: rgba(255, 255, 255, 0.2);
 }
+
+.kanban-column.dragged-over {
+  border-color: var(--primary);
+  background: rgba(79, 70, 229, 0.08);
+  box-shadow: 0 0 15px var(--primary-glow);
+  transition: all 0.2s ease;
+}

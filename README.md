@@ -101,38 +101,38 @@ erDiagram
     Project ||--o{ Task : contains
 
     User {
-        string id PK
+        int id PK
         string email UK
         string passwordHash
         string name
         enum role
-        string organizationId FK
+        int organizationId FK
     }
     Organization {
-        string id PK
+        int id PK
         string name
     }
     Project {
-        string id PK
+        int id PK
         string name
         string description
-        string organizationId FK
+        int organizationId FK
     }
     Task {
-        string id PK
+        int id PK
         string title
         string description
         enum priority
         enum status
-        string assigneeId FK
-        string projectId FK
+        int assigneeId FK
+        int projectId FK
         datetime dueDate
         datetime completedAt
     }
     RefreshToken {
-        string id PK
+        int id PK
         string token UK
-        string userId FK
+        int userId FK
         datetime expiresAt
         boolean revoked
     }

@@ -76,15 +76,10 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(
     localStorage.getItem('currentUser') ? JSON.parse(localStorage.getItem('currentUser')!) : null
   );
-  const [isLogin, setIsLogin] = useState(true);
 
   // Auth form fields
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [authName, setAuthName] = useState('');
-  const [authRole, setAuthRole] = useState<'ADMIN' | 'MANAGER' | 'MEMBER'>('MEMBER');
-  const [authOrgName, setAuthOrgName] = useState('');
-  const [authOrgId, setAuthOrgId] = useState('');
 
   // Dashboard state
   const [currentView, setCurrentView] = useState<'board' | 'members' | 'analytics'>('board');
@@ -99,6 +94,7 @@ export default function App() {
   const [assigneeFilter, setAssigneeFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [draggedOverColumn, setDraggedOverColumn] = useState<Task['status'] | null>(null);
 
   // Modals and notifications
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -337,55 +333,7 @@ export default function App() {
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    try {
-      const payload: any = {
-        email: authEmail,
-        password: authPassword,
-        name: authName,
-        role: authRole,
-      };
 
-      if (authRole === 'ADMIN') {
-        payload.orgName = authOrgName;
-      } else {
-        if (authOrgId) {
-          const parsedId = Number(authOrgId);
-          if (isNaN(parsedId)) {
-            setErrorMsg('Organization ID must be a valid number');
-            return;
-          }
-          payload.organizationId = parsedId;
-        } else if (authOrgName) {
-          payload.orgName = authOrgName;
-        }
-      }
-
-      const res = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        setSuccessMsg('Registration successful! Please login.');
-        setIsLogin(true);
-        setAuthName('');
-        setAuthEmail('');
-        setAuthPassword('');
-        setAuthOrgName('');
-        setAuthOrgId('');
-      } else {
-        setErrorMsg(data.message || 'Registration failed');
-      }
-    } catch (err) {
-      setErrorMsg('Server connection failed');
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -543,7 +491,7 @@ export default function App() {
           <div className="auth-header">
             <h1 className="auth-logo">TaskTracker</h1>
             <p className="auth-subtitle">
-              {isLogin ? 'Sign in to access your dashboard' : 'Create an organization or team member account'}
+              Sign in to access your dashboard
             </p>
           </div>
 
@@ -560,21 +508,7 @@ export default function App() {
             </div>
           )}
 
-          <form onSubmit={isLogin ? handleLogin : handleRegister}>
-            {!isLogin && (
-              <div className="form-group">
-                <label className="form-label">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  className="form-input"
-                  placeholder="John Doe"
-                  value={authName}
-                  onChange={(e) => setAuthName(e.target.value)}
-                />
-              </div>
-            )}
-
+          <form onSubmit={handleLogin}>
             <div className="form-group">
               <label className="form-label">Email Address</label>
               <input
@@ -599,82 +533,10 @@ export default function App() {
               />
             </div>
 
-            {!isLogin && (
-              <>
-                <div className="form-group">
-                  <label className="form-label">Account Role</label>
-                  <select
-                    className="form-select"
-                    value={authRole}
-                    onChange={(e) => setAuthRole(e.target.value as any)}
-                  >
-                    <option value="MEMBER">Team Member (MEMBER)</option>
-                    <option value="MANAGER">Project Manager (MANAGER)</option>
-                    <option value="ADMIN">Organization Administrator (ADMIN)</option>
-                  </select>
-                </div>
-
-                {authRole === 'ADMIN' ? (
-                  <div className="form-group">
-                    <label className="form-label">Organization Name (Creates New Org)</label>
-                    <input
-                      type="text"
-                      required
-                      className="form-input"
-                      placeholder="Acme Corp"
-                      value={authOrgName}
-                      onChange={(e) => setAuthOrgName(e.target.value)}
-                    />
-                  </div>
-                ) : (
-                  <div className="form-group" style={{ border: '1px solid rgba(255, 255, 255, 0.05)', padding: '12px', borderRadius: '8px' }}>
-                    <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                      To register as a Manager/Member, you must join an existing Organization. Provide either the ID or Name below.
-                    </p>
-                    <div style={{ marginBottom: '8px' }}>
-                      <label className="form-label" style={{ fontSize: '10px' }}>Organization ID (Number)</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="e.g. 1"
-                        value={authOrgId}
-                        onChange={(e) => setAuthOrgId(e.target.value)}
-                      />
-                    </div>
-                    <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>— OR —</div>
-                    <div>
-                      <label className="form-label" style={{ fontSize: '10px' }}>Organization Name (Creates & Joins New Org)</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="Acme Corp"
-                        value={authOrgName}
-                        onChange={(e) => setAuthOrgName(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-
             <button type="submit" className="btn btn-primary" style={{ marginTop: '10px' }}>
-              {isLogin ? 'Sign In' : 'Create Account'}
+              Sign In
             </button>
           </form>
-
-          <div className="auth-toggle">
-            {isLogin ? "Don't have an account?" : 'Already have an account?'}
-            <button
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setErrorMsg(null);
-                setSuccessMsg(null);
-              }}
-              className="auth-toggle-btn"
-            >
-              {isLogin ? 'Register now' : 'Login here'}
-            </button>
-          </div>
         </div>
       </div>
     );
@@ -832,12 +694,32 @@ export default function App() {
           )}
         </div>
 
-        {/* Board Columns Grid */}
         <div className="kanban-grid">
           {columns.map((col) => {
             const columnTasks = getTasksByStatus(col.id);
             return (
-              <div key={col.id} className="kanban-column">
+              <div 
+                key={col.id} 
+                className={`kanban-column ${draggedOverColumn === col.id ? 'dragged-over' : ''}`}
+                onDragOver={(e) => e.preventDefault()}
+                onDragEnter={() => setDraggedOverColumn(col.id)}
+                onDragLeave={() => {
+                  if (draggedOverColumn === col.id) {
+                    setDraggedOverColumn(null);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDraggedOverColumn(null);
+                  const taskIdStr = e.dataTransfer.getData('text/plain');
+                  if (taskIdStr) {
+                    const taskId = Number(taskIdStr);
+                    if (!isNaN(taskId)) {
+                      handleUpdateTaskStatus(taskId, col.id);
+                    }
+                  }
+                }}
+              >
                 <div className="column-header">
                   <span className="column-title" style={{ borderLeft: `3px solid ${col.color}`, paddingLeft: '8px' }}>
                     {col.label}
@@ -851,6 +733,10 @@ export default function App() {
                       key={task.id}
                       className="task-card"
                       onClick={() => setSelectedTask(task)}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', task.id.toString());
+                      }}
                     >
                       <div className="task-header">
                         <span className="task-title">{task.title}</span>
@@ -1169,40 +1055,47 @@ export default function App() {
 
                   {currentUser && (currentUser.role !== 'MEMBER' || selectedTask.assigneeId === currentUser.id) ? (
                     <div>
-                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                        Advance status or mark as Blocked:
-                      </p>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        {selectedTask.status === 'TODO' && (
-                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_PROGRESS')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px' }}>
-                            <Play size={14} /> Start Progress
-                          </button>
-                        )}
-                        {selectedTask.status === 'IN_PROGRESS' && (
-                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_REVIEW')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px', borderColor: 'var(--info)', color: 'var(--info)' }}>
-                            <FileText size={14} /> Request Review
-                          </button>
-                        )}
-                        {selectedTask.status === 'IN_REVIEW' && (
-                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'DONE')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px', background: 'var(--success)' }}>
-                            <CheckCircle size={14} /> Approve & Done
-                          </button>
-                        )}
-                        {selectedTask.status === 'BLOCKED' && (
-                          <>
-                            <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'TODO')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px' }}>
-                              Reset to Todo
+                        {(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED'] as Task['status'][]).map((status) => {
+                          const isActive = selectedTask.status === status;
+                          let btnStyle = {
+                            width: 'auto',
+                            padding: '6px 12px',
+                            fontSize: '12px',
+                            borderRadius: '20px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            background: isActive ? 'var(--primary)' : 'rgba(255, 255, 255, 0.05)',
+                            color: isActive ? 'white' : 'var(--text-muted)',
+                            transition: 'all 0.2s ease',
+                          } as React.CSSProperties;
+
+                          if (isActive) {
+                            if (status === 'DONE') btnStyle.backgroundColor = 'var(--success)';
+                            if (status === 'BLOCKED') btnStyle.backgroundColor = 'var(--danger)';
+                            if (status === 'IN_REVIEW') btnStyle.backgroundColor = 'var(--info)';
+                          }
+
+                          return (
+                            <button
+                              key={status}
+                              onClick={() => handleUpdateTaskStatus(selectedTask.id, status)}
+                              style={btnStyle}
+                              className={`btn ${isActive ? '' : 'btn-secondary'}`}
+                              disabled={isActive}
+                            >
+                              {status === 'TODO' && <Clock size={12} />}
+                              {status === 'IN_PROGRESS' && <Play size={12} />}
+                              {status === 'IN_REVIEW' && <FileText size={12} />}
+                              {status === 'DONE' && <CheckCircle size={12} />}
+                              {status === 'BLOCKED' && <AlertTriangle size={12} />}
+                              {status.replace('_', ' ')}
                             </button>
-                            <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_PROGRESS')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px' }}>
-                              Resume Work
-                            </button>
-                          </>
-                        )}
-                        {selectedTask.status !== 'BLOCKED' && selectedTask.status !== 'DONE' && (
-                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'BLOCKED')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px', borderColor: 'var(--danger)', color: '#f87171' }}>
-                            <AlertTriangle size={14} /> Block Task
-                          </button>
-                        )}
+                          );
+                        })}
                       </div>
                     </div>
                   ) : (

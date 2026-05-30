@@ -11,15 +11,26 @@ redis.connect().catch((err) => {
   console.error('Redis Connection Failed:', err.message);
 });
 
+let isRedisOfflineLogged = false;
+
 redis.on('connect', () => {
   console.log('Connected to Redis successfully');
+  isRedisOfflineLogged = false;
 });
 
-redis.on('error', (err) => {
-  console.error('Redis runtime error:', err);
+redis.on('error', (err: any) => {
+  if (err.code === 'ECONNREFUSED') {
+    if (!isRedisOfflineLogged) {
+      console.warn('Redis server is offline. Falling back to direct database queries.');
+      isRedisOfflineLogged = true;
+    }
+  } else {
+    console.error('Redis runtime error:', err);
+  }
 });
 
 export const getCache = async (key: string): Promise<string | null> => {
+  if (redis.status !== 'ready') return null;
   try {
     return await redis.get(key);
   } catch (error) {
@@ -29,6 +40,7 @@ export const getCache = async (key: string): Promise<string | null> => {
 };
 
 export const setCache = async (key: string, value: any, ttlSeconds: number = 300): Promise<void> => {
+  if (redis.status !== 'ready') return;
   try {
     await redis.set(key, JSON.stringify(value), 'EX', ttlSeconds);
   } catch (error) {
@@ -37,6 +49,7 @@ export const setCache = async (key: string, value: any, ttlSeconds: number = 300
 };
 
 export const invalidateCachePattern = async (pattern: string): Promise<void> => {
+  if (redis.status !== 'ready') return;
   try {
     let cursor = '0';
     do {
