@@ -26,7 +26,7 @@ const isValidTransition = (current: TaskStatus, next: TaskStatus): boolean => {
       return next === TaskStatus.DONE;
     case TaskStatus.BLOCKED:
       // Return to working states
-      return [TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW].includes(next);
+      return ([TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW] as TaskStatus[]).includes(next);
     case TaskStatus.DONE:
       return false; // DONE is final
     default:

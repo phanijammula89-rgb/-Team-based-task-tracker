@@ -11,10 +11,8 @@ import {
   RefreshCw, 
   Plus, 
   X, 
-  Search, 
   Calendar, 
   ShieldCheck, 
-  ChevronRight, 
   FileText, 
   AlertCircle 
 } from 'lucide-react';
