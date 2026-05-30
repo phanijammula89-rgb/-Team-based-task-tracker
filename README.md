@@ -150,17 +150,36 @@ When a user's task status changes:
 
 ---
 
-## 🧪 Postman Testing
+---
 
-A pre-configured Postman Collection is provided:
-- **Location**: [`Team_Task_Tracker_API.postman_collection.json`](file:///c:/Users/phani/OneDrive/Documents/Next_wave_assignment/Team_Task_Tracker_API.postman_collection.json)
-- **Features**: Includes variable presets (`base_url`) and a post-login script that automatically captures the JSON `accessToken` and saves it in the environment variable `access_token` for subsequent requests.
+## 🧪 Testing & CI/CD Pipeline
+
+### Local Test Execution
+We have configured a Jest test suite for the task state transitions. To run the tests locally:
+```bash
+cd backend
+npm run test
+```
+
+### GitHub Actions CI/CD Configuration
+A automated CI/CD pipeline is configured in `.github/workflows/ci-cd.yml`:
+1. **Triggers**: On pushes and pull requests to the `main` or `master` branches.
+2. **Environment**: Runs on `ubuntu-latest`.
+3. **Database & Cache sidecars**: Automatically provisions active instances of **MySQL 8.0** and **Redis Alpine** inside the CI container, verifying connections before building.
+4. **Backend Pipeline**:
+   - Caches and installs packages.
+   - Compiles Prisma DB models.
+   - Transpiles the TypeScript codebase.
+   - Runs Jest unit tests against the live sidecar instances.
+5. **Frontend Pipeline**:
+   - Caches and installs packages.
+   - Runs type-checking verification (`npx tsc -b`).
 
 ---
 
 ## 🛠️ Given More Time: Future Enhancements
 
-1. **Unit & Integration Tests**: Implement `Jest` / `Supertest` suites for auth middleware checks and task transition rules.
-2. **Task Drag-and-Drop**: Integrate `react-beautiful-dnd` or `@hello-pangea/dnd` for smooth card transitions.
-3. **Advanced WebSocket Rooms**: Introduce rooms scoped to Organizations/Projects so managers receive instant notifications when any team member shifts status.
-4. **Third-party Integrations**: Setup email alerts on task blockage via Nodemailer or SendGrid.
+1. **Integration Test Coverage**: Expand `Supertest` suites to cover edge cases for JWT token rotation under active database transactions.
+2. **Task Drag-and-Drop**: Integrate `@hello-pangea/dnd` for fluid visual Kanban state changes.
+3. **Advanced WebSocket Rooms**: Scope socket subscriptions to Projects or Organizations so managers receive real-time notifications when any user updates a state.
+4. **Third-party Integrations**: Set up automated email alerts on task blockers using SendGrid.
