@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
