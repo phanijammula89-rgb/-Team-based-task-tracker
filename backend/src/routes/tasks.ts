@@ -10,7 +10,7 @@ import { ValidationError, NotFoundError, AuthorizationError } from '../utils/err
 const router = Router();
 
 // Helper to validate transitions
-const isValidTransition = (current: TaskStatus, next: TaskStatus): boolean => {
+export const isValidTransition = (current: TaskStatus, next: TaskStatus): boolean => {
   if (current === next) return true;
   if (next === TaskStatus.BLOCKED) {
     // BLOCKED is reachable from any active state (TODO, IN_PROGRESS, IN_REVIEW)
