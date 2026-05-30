@@ -50,7 +50,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"manager@company.com\",\n  \"password\": \"password123\",\n  \"name\": \"Bob Manager\",\n  \"role\": \"MANAGER\",\n  \"organizationId\": \"REPLACE_WITH_YOUR_ORGANIZATION_UUID\"\n}"
+							"raw": "{\n  \"email\": \"manager@company.com\",\n  \"password\": \"password123\",\n  \"name\": \"Bob Manager\",\n  \"role\": \"MANAGER\",\n  \"organizationId\": 1\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/auth/register",
@@ -328,7 +328,7 @@
 								},
 								{
 									"key": "assigneeId",
-									"value": "REPLACE_WITH_MEMBER_UUID",
+									"value": "3",
 									"disabled": true
 								}
 							]
@@ -359,7 +359,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"Implement JWT Token Rotation\",\n  \"description\": \"Verify refresh token rotations in database and cookie expirations\",\n  \"priority\": \"HIGH\",\n  \"assigneeId\": \"REPLACE_WITH_MEMBER_UUID\",\n  \"projectId\": \"REPLACE_WITH_PROJECT_UUID\",\n  \"dueDate\": \"2026-12-31T23:59:59.000Z\"\n}"
+							"raw": "{\n  \"title\": \"Implement JWT Token Rotation\",\n  \"description\": \"Verify refresh token rotations in database and cookie expirations\",\n  \"priority\": \"HIGH\",\n  \"assigneeId\": 3,\n  \"projectId\": 2,\n  \"dueDate\": \"2026-12-31T23:59:59.000Z\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/tasks",
@@ -389,13 +389,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/tasks/REPLACE_WITH_TASK_UUID",
+							"raw": "{{base_url}}/tasks/1",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"tasks",
-								"REPLACE_WITH_TASK_UUID"
+								"1"
 							]
 						}
 					},
@@ -427,13 +427,13 @@
 							"raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/tasks/REPLACE_WITH_TASK_UUID",
+							"raw": "{{base_url}}/tasks/2",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"tasks",
-								"REPLACE_WITH_TASK_UUID"
+								"2"
 							]
 						}
 					},
@@ -455,13 +455,13 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/tasks/REPLACE_WITH_TASK_UUID",
+							"raw": "{{base_url}}/tasks/4",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"tasks",
-								"REPLACE_WITH_TASK_UUID"
+								"4"
 							]
 						}
 					},

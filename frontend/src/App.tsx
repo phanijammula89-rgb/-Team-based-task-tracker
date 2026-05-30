@@ -104,7 +104,6 @@ export default function App() {
   
   const [toasts, setToasts] = useState<Array<{ id: string; title: string; message: string }>>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Task creation fields
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -385,7 +384,7 @@ export default function App() {
     }
   };
 
-  const handleUpdateTaskStatus = async (taskId: string, newStatus: Task['status']) => {
+  const handleUpdateTaskStatus = async (taskId: number, newStatus: Task['status']) => {
     setErrorMsg(null);
     try {
       const res = await apiCall(`/tasks/${taskId}`, {
@@ -409,7 +408,7 @@ export default function App() {
     }
   };
 
-  const handleDeleteTask = async (taskId: string) => {
+  const handleDeleteTask = async (taskId: number) => {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
     try {
       const res = await apiCall(`/tasks/${taskId}`, { method: 'DELETE' });
@@ -502,11 +501,7 @@ export default function App() {
             </div>
           )}
 
-          {successMsg && (
-            <div className="success-alert">
-              <span>{successMsg}</span>
-            </div>
-          )}
+
 
           <form onSubmit={handleLogin}>
             <div className="form-group">
@@ -1055,47 +1050,40 @@ export default function App() {
 
                   {currentUser && (currentUser.role !== 'MEMBER' || selectedTask.assigneeId === currentUser.id) ? (
                     <div>
+                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px' }}>
+                        Advance status or mark as Blocked:
+                      </p>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        {(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED'] as Task['status'][]).map((status) => {
-                          const isActive = selectedTask.status === status;
-                          let btnStyle = {
-                            width: 'auto',
-                            padding: '6px 12px',
-                            fontSize: '12px',
-                            borderRadius: '20px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            border: '1px solid rgba(255, 255, 255, 0.1)',
-                            background: isActive ? 'var(--primary)' : 'rgba(255, 255, 255, 0.05)',
-                            color: isActive ? 'white' : 'var(--text-muted)',
-                            transition: 'all 0.2s ease',
-                          } as React.CSSProperties;
-
-                          if (isActive) {
-                            if (status === 'DONE') btnStyle.backgroundColor = 'var(--success)';
-                            if (status === 'BLOCKED') btnStyle.backgroundColor = 'var(--danger)';
-                            if (status === 'IN_REVIEW') btnStyle.backgroundColor = 'var(--info)';
-                          }
-
-                          return (
-                            <button
-                              key={status}
-                              onClick={() => handleUpdateTaskStatus(selectedTask.id, status)}
-                              style={btnStyle}
-                              className={`btn ${isActive ? '' : 'btn-secondary'}`}
-                              disabled={isActive}
-                            >
-                              {status === 'TODO' && <Clock size={12} />}
-                              {status === 'IN_PROGRESS' && <Play size={12} />}
-                              {status === 'IN_REVIEW' && <FileText size={12} />}
-                              {status === 'DONE' && <CheckCircle size={12} />}
-                              {status === 'BLOCKED' && <AlertTriangle size={12} />}
-                              {status.replace('_', ' ')}
+                        {selectedTask.status === 'TODO' && (
+                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_PROGRESS')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px' }}>
+                            <Play size={14} /> Start Progress
+                          </button>
+                        )}
+                        {selectedTask.status === 'IN_PROGRESS' && (
+                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_REVIEW')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px', borderColor: 'var(--info)', color: 'var(--info)' }}>
+                            <FileText size={14} /> Request Review
+                          </button>
+                        )}
+                        {selectedTask.status === 'IN_REVIEW' && (
+                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'DONE')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px', background: 'var(--success)' }}>
+                            <CheckCircle size={14} /> Approve & Done
+                          </button>
+                        )}
+                        {selectedTask.status === 'BLOCKED' && (
+                          <>
+                            <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'TODO')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px' }}>
+                              Reset to Todo
                             </button>
-                          );
-                        })}
+                            <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'IN_PROGRESS')} className="btn btn-primary" style={{ width: 'auto', padding: '6px 12px' }}>
+                              Resume Work
+                            </button>
+                          </>
+                        )}
+                        {selectedTask.status !== 'BLOCKED' && selectedTask.status !== 'DONE' && (
+                          <button onClick={() => handleUpdateTaskStatus(selectedTask.id, 'BLOCKED')} className="btn btn-secondary" style={{ width: 'auto', padding: '6px 12px', borderColor: 'var(--danger)', color: '#f87171' }}>
+                            <AlertTriangle size={14} /> Block Task
+                          </button>
+                        )}
                       </div>
                     </div>
                   ) : (

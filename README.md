@@ -69,6 +69,16 @@ npm run dev
 
 ---
 
+### 🔑 Seeded Login Credentials
+
+When you run `npm run seed` inside the `backend` folder, the database is populated with the following test credentials:
+- **Organization ID**: `1`
+- **Admin User**: `admin@acme.com` (Password: `password123`)
+- **Manager User**: `manager@acme.com` (Password: `password123`)
+- **Member User**: `member@acme.com` (Password: `password123`)
+
+---
+
 ## 🔒 Authentication & Role-Based Access Control (RBAC)
 
 ### JWT Token Rotation Flow
