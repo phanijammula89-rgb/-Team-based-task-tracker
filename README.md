@@ -6,18 +6,66 @@ A production-grade, multi-container Web Application and REST API built for manag
 
 ## 🚀 Quick Start (Docker Compose)
 
-The entire environment is containerized. You do not need to install Node, MySQL, or Redis locally. Simply run:
-
+If you have Docker installed, simply run:
 ```bash
 docker compose up --build
 ```
+
+---
+
+## 💻 Running Locally (Without Docker)
+
+If you do not have Docker on your system, you can easily run the application services manually on your host machine.
+
+### Prerequisites
+1. **Node.js**: Version 18 or higher.
+2. **MySQL Server**: Installed and running locally (default port `3306`).
+3. **Redis Server** *(Optional)*: If Redis is not running, the application will automatically fall back to direct MySQL queries with zero delay.
+
+### Step-by-Step Installation
+
+#### 1. Setup the Backend Environment
+Open a terminal in the project root and navigate to the backend directory:
+```bash
+cd backend
+```
+- Install dependencies:
+  ```bash
+  npm install
+  ```
+- Configure environment variables:
+  Open `backend/.env` and replace `your_mysql_password` with your local MySQL server password:
+  ```env
+  DATABASE_URL="mysql://root:your_mysql_password@localhost:3306/task_tracker"
+  ```
+
+#### 2. Push Database Schema
+Generate the Prisma Client and automatically create the tables inside your local MySQL instance:
+```bash
+npx prisma db push
+```
+*(This command will automatically create the `task_tracker` database and all required tables based on our schema definitions).*
+
+#### 3. Start the Backend API
+Start the development server (runs on `http://localhost:5000`):
+```bash
+npm run dev
+```
+
+#### 4. Start the Frontend Dashboard
+Open a new terminal window, navigate to the frontend directory, install packages, and start Vite (runs on `http://localhost:5173`):
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
 
 ### Exposed Ports & Services
 - **React Frontend Dashboard**: [http://localhost:5173](http://localhost:5173)
 - **Node.js Express API**: [http://localhost:5000/api](http://localhost:5000/api)
 - **WebSockets Endpoint**: `ws://localhost:5000/ws`
-- **MySQL Database**: `localhost:3306` (Credentials: `task_user` / `task_password`, Database: `task_tracker`)
-- **Redis Cache**: `localhost:6379`
 
 ---
 
