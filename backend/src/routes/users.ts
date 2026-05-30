@@ -16,10 +16,9 @@ const createUserSchema = z.object({
 
 // Protect all routes here
 router.use(authenticate);
-router.use(authorize(['ADMIN']));
 
 // GET /api/users - List users in organization
-router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.get('/', authorize(['ADMIN', 'MANAGER']), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const orgId = req.user!.organizationId;
 
@@ -42,7 +41,7 @@ router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
 });
 
 // POST /api/users - Create user in organization
-router.post('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post('/', authorize(['ADMIN']), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const orgId = req.user!.organizationId;
     const data = createUserSchema.parse(req.body);
